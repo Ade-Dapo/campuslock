@@ -1,0 +1,8 @@
+{
+  "name": "CampusLock",
+  "description": "A trusted on-campus marketplace with escrow-based payments for university students.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}

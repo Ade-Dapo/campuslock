@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about a campus user (student/vendor).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User's full name" },
+        "email": { "type": "string", "format": "email", "description": "User's email" },
+        "photoURL": { "type": "string", "description": "Profile picture URL" },
+        "campus": { "type": "string", "description": "University affiliation" },
+        "isVerified": { "type": "boolean", "description": "Whether student ID is verified" },
+        "rating": { "type": "number", "description": "Average rating (0-5)" },
+        "completedTransactions": { "type": "integer", "description": "Number of successful orders" },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "User role" },
+        "subscriptionTier": { "type": "string", "enum": ["free", "starter", "growth", "power"], "description": "Active subscription tier" },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "past_due", "canceled", "none"], "description": "Subscription status" },
+        "subscriptionPeriodEnd": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "campus", "subscriptionTier", "subscriptionStatus"]
+    },
+    "AIUsage": {
+      "title": "AI Usage Tracking",
+      "description": "Monthly AI request tracking per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "month": { "type": "string", "description": "YYYY-MM format" },
+        "count": { "type": "integer", "description": "Number of requests made" },
+        "limit": { "type": "integer", "description": "Max requests allowed" }
+      },
+      "required": ["userId", "month", "count", "limit"]
+    },
+    "AIRequestLog": {
+      "title": "AI Request Log",
+      "description": "Detailed log of AI interactions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "feature": { "type": "string" },
+        "prompt": { "type": "string" },
+        "response": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "tokensUsed": { "type": "integer" }
+      },
+      "required": ["userId", "feature", "prompt", "response", "createdAt"]
+    },
+    "Listing": {
+      "title": "Marketplace Listing",
+      "description": "A product or service offered by a seller.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerId": { "type": "string", "description": "UID of the seller" },
+        "title": { "type": "string", "description": "Item title" },
+        "description": { "type": "string", "description": "Item description" },
+        "category": { "type": "string", "description": "Item category (e.g., Food, Books)" },
+        "price": { "type": "number", "description": "Price in local currency" },
+        "images": { "type": "array", "items": { "type": "string" }, "description": "List of image URLs" },
+        "location": { "type": "string", "description": "On-campus pickup area" },
+        "type": { "type": "string", "enum": ["product", "service"], "description": "Listing type" },
+        "status": { "type": "string", "enum": ["active", "paused", "deleted"], "description": "Listing status" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "title", "price", "category", "status"]
+    },
+    "Order": {
+      "title": "Order Transaction",
+      "description": "A transaction between a buyer and a seller.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "listingId": { "type": "string" },
+        "amount": { "type": "number" },
+        "commission": { "type": "number", "description": "7% platform fee" },
+        "status": { 
+          "type": "string", 
+          "enum": [
+            "CREATED", "AWAITING_PAYMENT", "PAYMENT_HELD", "SELLER_ACCEPTED", 
+            "IN_PROGRESS", "DELIVERED", "AWAITING_CONFIRMATION", 
+            "ISSUE_REPORTED", "SELLER_RESPONDED", "UNDER_ADMIN_REVIEW", 
+            "RELEASED", "REFUNDED", "CANCELLED"
+          ] 
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "autoReleaseAt": { "type": "string", "format": "date-time" },
+        "estimatedDelivery": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "sellerId", "listingId", "amount", "status"]
+    },
+    "Dispute": {
+      "title": "Order Dispute",
+      "description": "A complaint filed by a buyer.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["item_not_delivered", "wrong_item", "damaged", "not_as_described", "poor_quality", "incomplete", "unresponsive", "other"] },
+        "explanation": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "preferredResolution": { "type": "string", "enum": ["refund", "replacement", "partial_refund", "follow_up"] },
+        "sellerResponse": { "type": "string" },
+        "sellerEvidence": { "type": "array", "items": { "type": "string" } },
+        "sellerAdmits": { "type": "boolean" },
+        "adminResolution": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "seller_responded", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "buyerId", "reason", "explanation", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["order", "dispute", "payment", "system", "chat"] },
+        "link": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Chat conversation",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "listingId": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Seller review",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "buyerId", "sellerId", "rating"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/listings/{listingId}": { "schema": "Listing", "description": "Marketplace listings" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Transactions" },
+    "/orders/{orderId}/chats/{messageId}": { "schema": "object", "description": "Order chat messages" },
+    "/disputes/{disputeId}": { "schema": "Dispute", "description": "Order disputes" },
+    "/ai_usage/{usageId}": { "schema": "AIUsage", "description": "AI usage tracking" },
+    "/ai_logs/{logId}": { "schema": "AIRequestLog", "description": "AI request logs" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "User notifications" },
+    "/conversations/{conversationId}": { "schema": "Conversation", "description": "Chat conversations" },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "object", "description": "Conversation messages" },
+    "/reviews/{reviewId}": { "schema": "Review", "description": "Buyer reviews" }
+  }
+}
